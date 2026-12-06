@@ -44,100 +44,90 @@ Angka volume adalah hasil geometri komponen rancangan per unit. Angka belum menc
 
 Operasi manufaktur yang diusulkan: pemotongan → penyerutan → perakitan → pengamplasan → finishing. Waktu baku tiap operasi belum diketahui dan tidak diperlukan untuk klaim kapasitas aktual.
 
-## 3. Siklus yang diimplementasikan (PO -> MO -> SO, nomor dokumen) 
-### 3.1 Pembelian dan penerimaan
+## 3 Siklus yang diimplementasikan
 
-Pada 26 November 2026, PO `P00009` dibuat kepada Mitra10 Yogyakarta untuk Lem Kayu 1 kg, Amplas Kayu 2 m, dan Bahan Finishing Kayu 1 L. Total pesanan termasuk pajak adalah **Rp154.210,71**. Penerimaan `DNA/IN/00003` berstatus **Selesai** dan mencatat barang sesuai kuantitas pesanan.
+Alur yang telah dicoba di Odoo adalah pembelian dan penerimaan bahan, manufaktur dua produk, lalu penjualan dan pengiriman. Status berikut berdasarkan nomor dokumen serta tampilan status Odoo yang telah didokumentasikan.
 
-### 3.2 Manufaktur
-
-Dua Manufacturing Order diselesaikan pada 26 November 2026. Masing-masing menghasilkan satu unit produk.
-
-| Dokumen | Produk jadi | Komponen yang dikonsumsi |
-|---|---|---|
-| `DNA/MO/00003` | Rak Toples Kayu | Kayu Jati Belanda Pallet 0,99 L; Lem Kayu 0,03 kg; Sekrup Kayu 8 unit; Bahan Finishing Kayu 0,02 L; Amplas Kayu 0,50 m |
-| `DNA/MO/00004` | Nomor Meja Kayu Custom | Kayu Jati Belanda Pallet 0,21 L; Lem Kayu 0,01 kg; Amplas Kayu 0,20 m; Bahan Finishing Kayu 0,01 L |
-
-Kuantitas komponen di atas adalah konfigurasi BoM yang dipakai dalam simulasi Odoo. Angka tersebut belum diverifikasi sebagai standar pemakaian produksi aktual.
-
-### 3.3 Penjualan dan pengiriman
-
-| Pesanan | Pelanggan simulasi | Produk dan kuantitas | Total termasuk pajak | Pengiriman |
-|---|---|---|---:|---|
-| `S00007` | Pelanggan Domestik | Rak Toples Kayu, 1 unit | Rp94.350,00 | `DNA/OUT/00002` — Selesai |
-| `S00008` | Pelanggan Ekspor (Singapore) | Nomor Meja Kayu Custom, 1 unit | Rp10.545,00 | `DNA/OUT/00003` — Selesai |
-
-Pajak 12% pada dokumen penjualan mengikuti konfigurasi database simulasi Odoo. Angka tersebut bukan pernyataan mengenai perlakuan pajak ekspor yang sebenarnya.
-
-## 4. Analitik: daftar VIEW skema lapor dan dashboard 
-### View pada skema `lapor`
-
-| View | Ringkasan |
+| Proses | Dokumen dan hasil |
 |---|---|
-| `lapor.v_pembelian_pemasok` | Nilai pembelian yang dikelompokkan per pemasok; 2 baris hasil |
-| `lapor.v_penjualan_bulanan` | Jumlah pesanan dan nilai penjualan per bulan; 1 baris hasil |
-| `lapor.v_stok` | Saldo stok produk per lokasi; 7 baris hasil |
-| `lapor.v_nilai_persediaan` | Total nilai persediaan untuk perusahaan DNA Kreasindo; 1 baris hasil |
+| Pembelian | P00007 Rp135.668,64; P00008 Rp166.500,00; P00009 Rp154.210,71. Total pembelian pada daftar RFQ/order: Rp456.379,35. |
+| Penerimaan | Penerimaan P00009, dokumen DNA/IN/00003, selesai. Barang yang terlihat pada penerimaan: Lem Kayu, Amplas Kayu, dan Bahan Finishing Kayu. |
+| Manufaktur | DNA/MO/00003 — Rak Toples Kayu, 1 unit, selesai; DNA/MO/00004 — Nomor Meja Kayu Custom, 1 unit, selesai. |
+| Penjualan domestik | S00007 — Rak Toples Kayu, 1 unit; pengiriman DNA/OUT/00002 selesai. |
+| Penjualan ekspor simulasi | S00008 — Nomor Meja Kayu Custom, 1 unit untuk Pelanggan Ekspor; pengiriman DNA/OUT/00003 selesai. |
 
-### Dashboard Excel dan validasi
+Angka dalam Odoo merupakan data uji untuk demonstrasi, bukan catatan transaksi aktual perusahaan. Nilai penjualan November pada analisis Odoo sekitar Rp209.790 dan mencakup transaksi selain dua SO yang dicantumkan di atas. Pajak 12% pada skenario ekspor hanya konfigurasi simulasi dan belum diverifikasi sebagai perlakuan pajak ekspor yang berlaku.
 
-Dashboard menampilkan tiga KPI: total pembelian, total penjualan, dan nilai persediaan. Grafik pembelian per pemasok berbentuk batang horizontal; grafik penjualan per bulan berbentuk kolom.
+## 4 Analitik dan dashboard
 
-| Ukuran | Odoo | Excel |
-|---|---:|---:|
-| Total pembelian | Rp456.379,35 | Rp456.379, ditampilkan tanpa desimal |
-| Total penjualan November 2026 | sekitar Rp209,79 ribu | Rp209.790 |
-| Nilai persediaan | Rp374.568,43 | Rp374.568,43 |
+Empat VIEW dibuat pada schema lapor dan skripnya tersedia di sql/lapor_views.sql.
 
-Nilai penjualan dan persediaan cocok dengan laporan Odoo. Selisih tampilan pembelian terjadi karena KPI Excel tidak menampilkan angka desimal.
+| VIEW | Isi ringkasan |
+|---|---|
+| lapor.v_pembelian_pemasok | Nilai pembelian per pemasok. |
+| lapor.v_penjualan_bulanan | Nilai penjualan per bulan. |
+| lapor.v_stok | Saldo stok per produk/lokasi. |
+| lapor.v_nilai_persediaan | Nilai persediaan untuk perusahaan DNA Kreasindo. |
 
-Data Excel diperbarui dengan memilih **Data → Refresh Semua**. Pembaruan dilakukan saat diminta; Excel tidak menerima perubahan Odoo secara otomatis saat transaksi disimpan.
+Workbook excel/Dashboard_DNA_Kreasindo_Modul14.xlsx memuat ringkasan pembelian, penjualan, dan nilai persediaan, termasuk grafik pembelian per pemasok dan penjualan per bulan. Pada hasil yang dicatat, total pembelian Rp456.379,35, penjualan November sekitar Rp209.790, dan nilai persediaan Rp374.568,43.
 
-## 5. Cara menjalankan ulang 
-### Prasyarat
+Koneksi Excel menggunakan Power Query ke PostgreSQL lokal 127.0.0.1:5432, database dna_kreasindo. Untuk memperbarui data, buka workbook lalu pilih Data → Refresh Semua saat database tersedia. Screenshot dashboard setelah refresh menunjukkan keempat kueri berhasil dimuat tanpa ikon peringatan.
 
-- PostgreSQL 17 dan Odoo 18 berjalan pada komputer lokal.
-- Excel 64-bit dengan konektor PostgreSQL yang sudah terpasang.
-- Database proyek: `dna_kreasindo`; host PostgreSQL: `127.0.0.1`; port: `5432`.
+**Validasi backup dan VIEW:** dump PostgreSQL `dna_kreasindo.backup` telah dipulihkan ke database uji `dna_kreasindo_uji_restore`. Pemeriksaan pada database hasil pemulihan menemukan empat VIEW dengan jumlah baris: `v_nilai_persediaan` (1), `v_pembelian_pemasok` (2), `v_penjualan_bulanan` (1), dan `v_stok` (7). Bukti terminal tersedia di Screenshot/14_Uji_Restore_dan_Hasil_View.png.
 
-### Memulihkan database
+## 5 Struktur berkas dan cara menjalankan ulang
 
-Siapkan database tujuan yang kosong, lalu pulihkan dump PostgreSQL custom-format:
+Isi repositori disusun menurut jenis berkas agar mudah dicari:
 
-```bash
-pg_restore -h 127.0.0.1 -p 5432 -U <username_postgres> -d dna_kreasindo dna_kreasindo.backup
-```
+| Folder/berkas | Isi |
+|---|---|
+| database/ | Dump PostgreSQL dna_kreasindo.backup yang sudah diuji pemulihannya. |
+| sql/ | Definisi empat VIEW dalam schema lapor. |
+| excel/ | Workbook dashboard yang memakai Power Query. |
+| presentasi/ | Slide presentasi proyek. |
+| Screenshot/ | 14 bukti proses Odoo, dashboard, analisis, dan pemulihan. |
+| docs/ | Petunjuk, logbook, validasi, status pengumpulan, serta panduan langkah demi langkah. |
+| README.md | Ringkasan proyek, isi repo, cara menjalankan ulang, dan catatan batas simulasi. |
 
-Ganti `<username_postgres>` dengan nama pengguna PostgreSQL yang tersedia. Masukkan kata sandi saat diminta; jangan menuliskan kata sandi ke README atau repositori.
+### Menjalankan ulang dashboard
 
-Dump `.backup` PostgreSQL berisi database. Backup ZIP dari Database Manager Odoo disimpan terpisah untuk pemulihan berkas Odoo seperti filestore.
+1. Pasang dan jalankan PostgreSQL serta Odoo pada komputer yang akan dipakai.
+2. Pulihkan database/dna_kreasindo.backup ke database baru/kosong menggunakan PostgreSQL 17 atau versi yang kompatibel. Jangan pulihkan ke database utama yang sudah berisi data.
+3. Jika VIEW belum ada, jalankan sql/lapor_views.sql pada database tersebut. Periksa filter perusahaan di dalam skrip; v_nilai_persediaan saat ini memakai company_id = 2, sehingga ID itu mungkin perlu disesuaikan pada database lain.
+4. Buka excel/Dashboard_DNA_Kreasindo_Modul14.xlsx, perbarui koneksi Power Query bila alamat/database berbeda, lalu pilih Data → Refresh Semua.
+5. Untuk mengulang alur operasional di Odoo, buka Odoo dan gunakan petunjuk di docs/Petunjuk_Proyek_Modul14.txt.
 
-**Status dump custom-format:** belum dibuat; lengkapi nama dan lokasi berkas setelah `dna_kreasindo.backup` tersedia.
+Password PostgreSQL, akun Odoo, dan kredensial lain tidak disimpan di repositori. Masukkan kredensial hanya pada prompt aplikasi. Dump .backup berisi database PostgreSQL, tetapi tidak menyertakan filestore Odoo. Arsip ZIP Odoo lama tidak disertakan karena waktu pembuatannya lebih awal daripada bukti transaksi akhir.
+## 6 Pembagian peran dan tautan Contributors
 
-### Menyegarkan dashboard
+Nama anggota, tanggung jawab masing-masing, dan tautan profil/repositori belum tersedia dalam berkas yang diperiksa. Lengkapi bagian ini dengan informasi kelompok yang benar; jangan mengisi nama atau tautan berdasarkan perkiraan.
 
-Buka workbook Excel saat PostgreSQL berjalan, lalu pilih **Data → Refresh Semua**. Excel mengambil data dari view pada skema `lapor` di database `dna_kreasindo`. Kredensial koneksi disimpan secara lokal dan tidak dicantumkan di README.
+## 7 Batas sistem dan rencana pengembangan
 
-## 6. Pembagian peran dan tautan Contributors 
+**Batas dan catatan interpretasi**
 
-## 7. Batas sistem dan rencana pengembangan
+- Odoo dijalankan dalam database uji yang disterilkan; notifikasi/email tidak dikirim.
+- Data vendor, pelanggan, harga, dan transaksi yang digunakan merupakan data demonstrasi.
+- Daftar master produk studi kasus lebih luas daripada cakupan manufaktur; BoM yang dicoba mencakup Rak Toples Kayu dan Nomor Meja Kayu Custom.
+- Satuan teknis rancangan kayu dalam README awal menggunakan m³, sedangkan BoM di Odoo menampilkan satuan seperti L, kg, m, dan unit. Konversi dan takaran perlu dicocokkan sebelum menarik kesimpulan tentang pemakaian material atau biaya aktual.
+- Isi satu pack kayu, susut produksi, waktu proses, dan takaran aktual bahan penolong belum diverifikasi melalui pengukuran perusahaan.
+- Nilai persediaan dan metrik laporan berasal dari lapisan valuasi/database uji. Angka tersebut tidak boleh disamakan dengan nilai persediaan aktual tanpa rekonsiliasi.
+- Skenario Pelanggan Ekspor dan pajak 12% adalah simulasi; bukan konfirmasi pelanggan, pengiriman internasional, atau aturan pajak aktual.
 
-### Batas sistem
+**Rencana pengembangan**
 
-- Odoo digunakan untuk simulasi akademik; data transaksi di dalamnya bukan catatan operasional terverifikasi milik DNA Kreasindo.
-- Identitas pemasok dan pelanggan pada transaksi Odoo merupakan data simulasi. Nama pemasok pada transaksi, seperti Mitra10 Yogyakarta dan MSM Pallet, belum terverifikasi sebagai pemasok aktual perusahaan.
-- Satuan dan kuantitas BoM Odoo digunakan untuk menjalankan demonstrasi. Konversi pack kayu ke volume serta pemakaian bahan aktual belum diukur. Perhitungan geometri pada bagian 2 merupakan rancangan acuan, bukan hasil pengukuran produk jadi.
-- Nilai persediaan **Rp374.568,43** mengikuti valuasi yang tercatat di Odoo pada saat validasi. Beberapa produk jadi bernilai Rp0 pada laporan tersebut karena biaya produk belum ditetapkan di database; angka ini belum mewakili valuasi ekonomi lengkap seluruh persediaan.
-- Pajak 12% pada transaksi mengikuti konfigurasi simulasi Odoo, termasuk pesanan pelanggan ekspor. Konfigurasi tersebut tidak dimaksudkan sebagai panduan perlakuan pajak ekspor yang sebenarnya.
-- Excel mengambil data dari PostgreSQL saat pengguna menjalankan **Refresh Semua**. Perubahan di Odoo tidak muncul seketika di workbook tanpa penyegaran.
+1. Lengkapi identitas anggota, pembagian peran, dan URL repositori bila diminta dalam format pengumpulan.
+2. Lengkapi logbook kelompok dengan kegiatan, tanggal, dan anggota yang benar-benar terlibat.
+3. Verifikasi satuan dan parameter BoM bersama data studi kasus sebelum membuat klaim efisiensi atau biaya.
+4. Catat masukan penguji dan tindak lanjut setelah presentasi.
 
-### Rencana pengembangan
+## 8 Masukan penguji
 
-1. Verifikasi identitas pemasok dan pelanggan serta satuan pembelian bersama sumber data perusahaan.
-2. Ukur kebutuhan bahan dan kehilangan produksi untuk memperbarui BoM dan konversi satuan.
-3. Lengkapi biaya produk jadi dan metode valuasi agar laporan persediaan mencerminkan nilai produk dengan lebih utuh.
-4. Tinjau konfigurasi pajak dan proses ekspor berdasarkan skenario perusahaan yang sudah diverifikasi.
-5. Pertimbangkan penyegaran data terjadwal setelah kebutuhan dan keamanan koneksi disepakati.
+Diisi setelah presentasi.
+
+| Tanggal/sesi | Masukan penguji | Tindak lanjut tim | Bukti/status |
+|---|---|---|---|
+| [Diisi setelah presentasi] | [Diisi setelah presentasi] | [Diisi setelah presentasi] | [Diisi setelah presentasi] |
 
 
-## 8. Masukan penguji (diisi pasca presentasi) 
+
