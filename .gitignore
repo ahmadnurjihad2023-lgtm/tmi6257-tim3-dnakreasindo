@@ -1,0 +1,11 @@
+# Credentials and local secrets
+.env
+.env.*
+!.env.example
+
+# Temporary Office and Windows files
+~$*
+desktop.ini
+Thumbs.db
+.DS_Store
+*.tmp
