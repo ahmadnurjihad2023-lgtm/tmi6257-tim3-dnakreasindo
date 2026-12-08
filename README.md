@@ -121,12 +121,14 @@ Dump `.backup` PostgreSQL berisi database. Backup ZIP dari Database Manager Odoo
 
 Buka workbook Excel saat PostgreSQL berjalan, lalu pilih **Data → Refresh Semua**. Excel mengambil data dari view pada skema `lapor` di database `dna_kreasindo`. Kredensial koneksi disimpan secara lokal dan tidak dicantumkan di README.
 
-## 6. Pembagian peran dan tautan Contributors 
-| Nama anggota |tanggung jawab |tautan profil/repositori|
+## 6. Pembagian Peran dan Tautan Contributors
+
+| Nama Anggota | Tanggung Jawab | Tautan Profil/Repositori |
 |---|---|---|
-| Ahmad Nurjihad |
-| Syalfa Oktiva Nanda
-| Senopati Putra Praja
+| Ahmad Nurjihad | Operator Odoo: membuat master data di Odoo, menginput supplier dan bahan baku, membuat Purchase Order (PO), mencatat penerimaan barang, membuat Manufacturing Order (MO), serta memproses Sales Order (SO) sampai selesai. | [GitHub Repository](https://github.com/ahmadnurjihad2023-lgtm/tmi6257-tim3-dnakreasindo) |
+| Senopati Putra Praja | Koordinator dan bagian manufaktur: menyusun data produk jadi, spesifikasi produk, komponen, Bill of Materials (BoM), alur produksi, serta memeriksa kesesuaian data manufaktur dengan kondisi studi kasus. | [GitHub Repository](https://github.com/ahmadnurjihad2023-lgtm/tmi6257-tim3-dnakreasindo) |
+| Syalfa Oktifa Nanda | Bagian penjualan dan analitik database: menyiapkan data pelanggan dan skenario penjualan, menyusun SQL View minimal 3 buah pada schema lapor, serta mengerjakan analisis dan dashboard. | [GitHub Repository](https://github.com/ahmadnurjihad2023-lgtm/tmi6257-tim3-dnakreasindo) |
+| *Seluruh Anggota* | Menguji alur PO–MO–SO, memeriksa konsistensi data, menyusun dokumentasi, dan menyiapkan presentasi. | [GitHub Repository](https://github.com/ahmadnurjihad2023-lgtm/tmi6257-tim3-dnakreasindo) |
 
 
 ## 7. Batas sistem dan rencana pengembangan
